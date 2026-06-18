@@ -1,0 +1,22 @@
+import os
+from urllib.parse import quote_plus
+from dotenv import load_dotenv
+from pymongo import MongoClient
+
+# Функция подключения к базе данных mongodb.
+def connect():
+    load_dotenv()
+    MONGO_INITDB_ROOT_USERNAME = quote_plus(os.getenv('MONGO_INITDB_ROOT_USERNAME'))
+    MONGO_INITDB_ROOT_PASSWORD = quote_plus(os.getenv('MONGO_INITDB_ROOT_PASSWORD'))
+    MONGO_INITDB_HOST = quote_plus(os.getenv('MONGO_INITDB_HOST'))
+    MONGO_INITDB_PORT = quote_plus(os.getenv('MONGO_INITDB_PORT'))
+    MONGO_INITDB_DB_NAME = quote_plus(os.getenv('MONGO_INITDB_DB_NAME'))
+    db = MongoClient('mongodb://%s:%s@%s:%s/%s?authMechanism=DEFAULT&authSource=admin' % 
+                        (
+                            MONGO_INITDB_ROOT_USERNAME, 
+                            MONGO_INITDB_ROOT_PASSWORD, 
+                            MONGO_INITDB_HOST, 
+                            MONGO_INITDB_PORT,
+                            MONGO_INITDB_DB_NAME
+                        ))
+    return db

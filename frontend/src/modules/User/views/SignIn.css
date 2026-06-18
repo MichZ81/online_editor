@@ -1,0 +1,9 @@
+.auth-card-signin {
+  max-height: calc(100dvh - 112px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.auth-card-signin .ant-card-body {
+  min-width: 0;
+}

@@ -1,0 +1,75 @@
+.graph-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.graph-load-alert {
+  margin-bottom: 12px;
+}
+
+.graph-project-alert {
+  margin-bottom: 12px;
+}
+
+.graph-container {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  border-radius: 8px;
+  padding: 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.graph-save-footer {
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1;
+  color: #4b5563;
+}
+
+.graph-save-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.graph-save-dot--saving {
+  background-color: #dc2626;
+  box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.2);
+}
+
+.graph-save-dot--saved {
+  background-color: #16a34a;
+  box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.2);
+}
+
+.graph-save-text {
+  font-weight: 500;
+}
+
+.graph-save-time {
+  color: #6b7280;
+}
+
+.editor-widget-row {
+  margin-bottom: 12px;
+}
+
+.editor-widget-control {
+  width: 120px;
+}
+
+.editor-fonts-select {
+  margin-top: 8px;
+  width: 100%;
+}

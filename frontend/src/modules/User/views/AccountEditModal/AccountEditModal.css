@@ -1,0 +1,12 @@
+.account-edit-form {
+  padding-top: 8px;
+}
+
+.account-edit-avatar-row {
+  margin-bottom: 24px;
+}
+
+.account-edit-avatar {
+  flex: 0 0 auto;
+  background: #f0f2f5;
+}

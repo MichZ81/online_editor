@@ -1,0 +1,12 @@
+pyvenv.cfg
+share
+Scripts
+Lib
+Include
+__pycache__
+*.*vsdx
+/chertejik_ui/.env
+/.vscode/*
+/.vscode/settings.json
+.env
+.venv
