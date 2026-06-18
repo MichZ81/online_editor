@@ -17,6 +17,7 @@ export interface ISignInForm {
     login?: string;
     name: string;
     password: string;
+    personalDataConsentAccepted: boolean;
     surname?: string;
 }
 
@@ -33,6 +34,7 @@ export const useSignin = (form: FormInstance<ISignInForm>) => {
     const avatar = useAccountDataStore((state) => state.avatar ?? '');
     const login = useAccountDataStore((state) => state.login ?? '');
     const name = useAccountDataStore((state) => state.name);
+    const personalDataConsentAccepted = useAccountDataStore((state) => state.personalDataConsentAccepted);
     const surname = useAccountDataStore((state) => state.surname ?? '');
     const hasEmailConflict = useAccountDataStore((state) => state.emailConflictError);
     const isSubmitting = useAccountDataStore((state) => state.isSignInSubmitting);
@@ -47,9 +49,10 @@ export const useSignin = (form: FormInstance<ISignInForm>) => {
             login,
             name,
             password,
+            personalDataConsentAccepted,
             surname
         });
-    }, [avatar, confirmPassword, email, form, login, name, password, surname]);
+    }, [avatar, confirmPassword, email, form, login, name, password, personalDataConsentAccepted, surname]);
 
     const handleEmailChange = useCallback(() => {
         if (hasEmailConflict) {
@@ -61,11 +64,11 @@ export const useSignin = (form: FormInstance<ISignInForm>) => {
     const handleFormValuesChange = useCallback<NonNullable<FormProps<ISignInForm>['onValuesChange']>>(
         (changedValues) => {
             const entries = Object.entries(changedValues) as Array<
-                [keyof ISignInForm, string | undefined]
+                [keyof ISignInForm, string | boolean | undefined]
             >;
 
             entries.forEach(([key, value]) => {
-                const safeValue = value ?? '';
+                const safeValue = typeof value === 'boolean' ? value : value ?? '';
                 switch (key) {
                     case 'avatar':
                         updateData('avatar', safeValue);
@@ -84,6 +87,9 @@ export const useSignin = (form: FormInstance<ISignInForm>) => {
                         break;
                     case 'password':
                         updateData('password', safeValue);
+                        break;
+                    case 'personalDataConsentAccepted':
+                        updateData('personalDataConsentAccepted', safeValue);
                         break;
                     case 'surname':
                         updateData('surname', safeValue);
@@ -152,6 +158,7 @@ export const useSignin = (form: FormInstance<ISignInForm>) => {
                                 login: values.login,
                                 name: values.name,
                                 password: values.password,
+                                personalDataConsentAccepted: values.personalDataConsentAccepted,
                                 surname: values.surname
                             })
                         })

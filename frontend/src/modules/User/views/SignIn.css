@@ -7,3 +7,12 @@
 .auth-card-signin .ant-card-body {
   min-width: 0;
 }
+
+.signin-consent {
+  margin-bottom: 20px;
+}
+
+.signin-consent .ant-checkbox-wrapper {
+  align-items: flex-start;
+  line-height: 1.45;
+}

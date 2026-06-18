@@ -10,6 +10,7 @@
  * email - Электронная почта.
  * [avatar] - Аватар пользователя.
  * [refresh_token] - Токен обновления.
+ * personalDataConsentAccepted - Согласие на обработку персональных данных.
  */
 export interface IUserAccount {
     access_token?: string;
@@ -22,6 +23,7 @@ export interface IUserAccount {
     email: string;
     avatar?: string;
     refresh_token?: string;
+    personalDataConsentAccepted: boolean;
 }
 
 export type TUserPublicField = 'avatar' | 'email' | 'login' | 'name' | 'surname';
