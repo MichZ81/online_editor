@@ -1,0 +1,140 @@
+{
+  "milestone": {
+    "title": "Editor: transform tools, zoom, grid, spacing, collaboration",
+    "description": "Implement editor object transforms, viewport scaling, infinite grid, spacing tools, and collaborative editing rooms."
+  },
+  "labels": [
+    {
+      "name": "frontend",
+      "color": "1d76db",
+      "description": "Frontend implementation work"
+    },
+    {
+      "name": "backend",
+      "color": "0052cc",
+      "description": "Backend implementation work"
+    },
+    {
+      "name": "editor",
+      "color": "5319e7",
+      "description": "Canvas editor behavior"
+    },
+    {
+      "name": "konva",
+      "color": "0e8a16",
+      "description": "Konva canvas implementation"
+    },
+    {
+      "name": "feature",
+      "color": "a2eeef",
+      "description": "New user-facing functionality"
+    },
+    {
+      "name": "architecture",
+      "color": "5319e7",
+      "description": "Architecture decisions and module boundaries"
+    },
+    {
+      "name": "websocket",
+      "color": "006b75",
+      "description": "Realtime WebSocket behavior"
+    },
+    {
+      "name": "collaboration",
+      "color": "fbca04",
+      "description": "Multi-user collaboration features"
+    },
+    {
+      "name": "grid",
+      "color": "bfdadc",
+      "description": "Editor grid behavior"
+    },
+    {
+      "name": "measurement",
+      "color": "c2e0c6",
+      "description": "Editor measurement and spacing tools"
+    },
+    {
+      "name": "tests",
+      "color": "c2e0c6",
+      "description": "Automated tests"
+    }
+  ],
+  "issues": [
+    {
+      "title": "Replace stroke-only selection with Konva Transformer frame",
+      "labels": ["frontend", "editor", "konva", "feature"],
+      "body": "## Description\n\nObject selection is already implemented by changing the selected object's stroke color. Replace or supplement that visual state with a proper `Konva.Transformer` frame attached to the selected object.\n\n## Context\n\nSelection currently changes the active shape stroke to `violet` in `frontend/src/modules/Editor/EventHandlers/handleMouseClick.ts`. Saving temporarily restores the original stroke in `frontend/src/modules/Editor/EditorUtils/saveUtils.ts`, so the new transformer must also stay out of serialized project data.\n\n## Acceptance criteria\n\n- [ ] Clicking an object attaches a visible transformer frame to it.\n- [ ] Clicking empty stage space detaches the transformer and clears selection.\n- [ ] The selected object's original stroke is not overwritten only for selection visuals.\n- [ ] Transformer nodes are excluded from project serialization.\n- [ ] Existing shape settings continue to use the active shape.\n- [ ] Existing project save/load behavior remains compatible with old saved nodes."
+    },
+    {
+      "title": "Add editor selection state model for single and future multi-select",
+      "labels": ["frontend", "editor", "architecture"],
+      "body": "## Description\n\nPrepare selection state for transform tools and future multi-select behavior. Move from only `activeShape` on the editor instance toward an explicit selection model.\n\n## Acceptance criteria\n\n- [ ] The editor has a clear selected node id or selected node list model.\n- [ ] Single-object selection continues to work.\n- [ ] The model can support multi-select later without rewriting transform logic.\n- [ ] Selection state is not persisted into saved project node JSON.\n- [ ] Selection clearing, switching, and object deletion edge cases are handled."
+    },
+    {
+      "title": "Implement selected object resize and rotate transforms",
+      "labels": ["frontend", "editor", "konva", "feature"],
+      "body": "## Description\n\nUse `Konva.Transformer` to transform the selected object: stretch, shrink, and rotate.\n\n## Acceptance criteria\n\n- [ ] The selected rectangle can be resized horizontally and vertically.\n- [ ] The selected text object has a supported transform behavior defined and implemented.\n- [ ] The selected object can be rotated.\n- [ ] Transform changes are applied to object attributes in a stable way after transform end.\n- [ ] Drag, transform, and shape settings do not fight each other.\n- [ ] Transformed objects are saved and restored correctly."
+    },
+    {
+      "title": "Add transform constraints and UX rules",
+      "labels": ["frontend", "editor", "konva", "feature"],
+      "body": "## Description\n\nDefine guardrails for object transforms so users cannot accidentally create unusable shapes.\n\n## Acceptance criteria\n\n- [ ] Minimum width and height constraints are enforced.\n- [ ] Optional aspect-ratio behavior is decided and implemented if needed.\n- [ ] Rotation snapping behavior is decided and implemented if needed.\n- [ ] Transform handles remain usable at different zoom levels.\n- [ ] Cursor states are consistent during resize and rotation.\n- [ ] Transform events trigger project save through the existing realtime save flow."
+    },
+    {
+      "title": "Add editor viewport model for world and screen coordinates",
+      "labels": ["frontend", "editor", "architecture"],
+      "body": "## Description\n\nBefore zoom, infinite grid, and spacing tools, introduce an explicit viewport model that separates world coordinates from screen coordinates.\n\n## Acceptance criteria\n\n- [ ] The editor has `scale`, `positionX`, and `positionY` or an equivalent viewport model.\n- [ ] Utility functions exist for screen-to-world and world-to-screen conversion.\n- [ ] Mouse position usage goes through viewport-aware helpers where needed.\n- [ ] Existing object creation, drag, and selection still work.\n- [ ] The model is compatible with saved project data."
+    },
+    {
+      "title": "Implement editor zoom around cursor",
+      "labels": ["frontend", "editor", "konva", "feature"],
+      "body": "## Description\n\nAdd canvas zooming around the mouse cursor position, using the viewport model. Zoom must be triggered only by `Ctrl + mouse wheel` and must scale only objects/content inside the Konva stage, not the surrounding editor UI.\n\n## Acceptance criteria\n\n- [ ] Plain mouse wheel does not zoom the editor.\n- [ ] `Ctrl + mouse wheel` zooms objects/content inside the Konva stage.\n- [ ] Zoom does not scale toolbars, settings panels, page layout, or other UI outside the stage.\n- [ ] Zoom happens around the cursor position.\n- [ ] Minimum and maximum zoom limits are enforced.\n- [ ] Current zoom percentage is available for UI display.\n- [ ] Object dragging works correctly at every zoom level.\n- [ ] Transformer frame and handles stay aligned with the selected object."
+    },
+    {
+      "title": "Implement stage panning with mouse drag",
+      "labels": ["frontend", "editor", "konva", "feature"],
+      "body": "## Description\n\nAllow the user to pan the editor viewport by dragging the stage. The exact mouse gesture should be decided before implementation: right mouse button drag, middle mouse button drag, or both. This must move the viewport/stage content, not individual objects.\n\n## Acceptance criteria\n\n- [ ] The chosen pan gesture is documented in this issue before implementation.\n- [ ] Dragging with the chosen gesture pans the stage viewport.\n- [ ] Object positions in world coordinates do not change during stage panning.\n- [ ] Stage panning works at every zoom level.\n- [ ] Stage panning does not start when dragging a selected object with the left mouse button.\n- [ ] Context menu behavior is handled if right mouse button drag is used.\n- [ ] Cursor state clearly indicates panning while the gesture is active.\n- [ ] The infinite grid remains aligned with world coordinates while panning."
+    },
+    {
+      "title": "Implement infinite grid that follows viewport scale and pan",
+      "labels": ["frontend", "editor", "konva", "grid", "feature"],
+      "body": "## Description\n\nReplace the current finite cached grid layer with a viewport-aware infinite grid that remains aligned to world coordinates during zoom and pan.\n\n## Acceptance criteria\n\n- [ ] The grid covers the visible viewport at every scale.\n- [ ] Grid lines stay aligned to world coordinates.\n- [ ] Grid density remains readable across zoom levels.\n- [ ] The implementation does not create excessive Konva nodes.\n- [ ] The grid does not interfere with object selection or transform handles.\n- [ ] Grid visibility can still be toggled."
+    },
+    {
+      "title": "Add shared bounding box utilities for editor objects",
+      "labels": ["frontend", "editor", "measurement"],
+      "body": "## Description\n\nSelection, transformer behavior, spacing measurements, and snapping need consistent bounding box calculations.\n\n## Acceptance criteria\n\n- [ ] A utility returns the bounding box for a single editor object.\n- [ ] A utility returns the combined bounding box for several editor objects.\n- [ ] Rotation and scale behavior are explicitly handled or documented.\n- [ ] Existing line guide and snapping code can reuse these utilities where practical.\n- [ ] Unit tests cover basic rectangle and text bounding boxes."
+    },
+    {
+      "title": "Show distances from selected object to nearest neighbors",
+      "labels": ["frontend", "editor", "measurement", "feature"],
+      "body": "## Description\n\nWhen an object is selected, calculate and display distances to the nearest neighboring objects by bounding boxes.\n\n## Acceptance criteria\n\n- [ ] The nearest left, right, top, and bottom neighbors can be detected.\n- [ ] Distances are calculated from object bounding boxes.\n- [ ] Measurements update during object drag and transform.\n- [ ] Measurements remain correct at different zoom levels.\n- [ ] For future multi-select, the algorithm can use a combined selection bounding box."
+    },
+    {
+      "title": "Allow editing spacing between selected object and neighbors",
+      "labels": ["frontend", "editor", "measurement", "feature"],
+      "body": "## Description\n\nAllow the user to change the distance from the selected object to a neighboring object by entering a numeric value.\n\n## Acceptance criteria\n\n- [ ] The user can edit spacing for left, right, top, and bottom directions.\n- [ ] The selected object moves while the neighbor stays fixed.\n- [ ] Values are applied in world coordinates, not screen pixels.\n- [ ] Changes work correctly at any zoom level.\n- [ ] Spacing changes are saved through the existing realtime save flow."
+    },
+    {
+      "title": "Design collaboration rooms for project editing",
+      "labels": ["backend", "frontend", "websocket", "collaboration", "architecture"],
+      "body": "## Description\n\nDesign how collaborative editing rooms should work before implementation. The current WebSocket endpoint is project-based and saves `save_node` messages. Collaboration rooms need a clear model for participants, permissions, and event flow.\n\n## Acceptance criteria\n\n- [ ] A room model is documented: room id, project id, owner, participants, and access rules.\n- [ ] The WebSocket event contract is documented.\n- [ ] Join, leave, presence, and save/update events are defined.\n- [ ] Conflict strategy is chosen for the first version.\n- [ ] Authentication and project access checks are described.\n- [ ] The design explains whether rooms are temporary runtime state or persisted data."
+    },
+    {
+      "title": "Implement backend WebSocket rooms for collaborative editing",
+      "labels": ["backend", "websocket", "collaboration", "feature"],
+      "body": "## Description\n\nImplement server-side room management so several users can connect to the same project editing room.\n\n## Acceptance criteria\n\n- [ ] Users can join a project room through WebSocket.\n- [ ] The backend validates JWT and project access before joining.\n- [ ] The backend tracks connected participants per room.\n- [ ] Join and leave events are broadcast to room participants.\n- [ ] Project update events can be broadcast to other participants.\n- [ ] A disconnected user is removed from room presence."
+    },
+    {
+      "title": "Implement frontend collaborative room connection and presence",
+      "labels": ["frontend", "editor", "websocket", "collaboration", "feature"],
+      "body": "## Description\n\nConnect the editor UI to collaborative editing rooms and show basic participant presence.\n\n## Acceptance criteria\n\n- [ ] The frontend joins the project room after project load.\n- [ ] Connection, reconnect, and auth-expired behavior are handled.\n- [ ] The UI can show connected participants or a minimal presence indicator.\n- [ ] Incoming room events are parsed safely.\n- [ ] Existing single-user save flow continues to work."
+    },
+    {
+      "title": "Define first-version conflict handling for collaborative edits",
+      "labels": ["backend", "frontend", "collaboration", "architecture"],
+      "body": "## Description\n\nChoose and implement the first collaboration conflict strategy. A simple last-write-wins strategy may be acceptable for the first version, but it must be explicit.\n\n## Acceptance criteria\n\n- [ ] The first-version conflict strategy is documented.\n- [ ] Each update has enough metadata to order or reject it.\n- [ ] The frontend handles remote updates without breaking local selection and transformer state.\n- [ ] The backend avoids broadcasting an update back to its sender unless explicitly needed.\n- [ ] Known limitations are documented for future CRDT/OT work."
+    }
+  ]
+}
