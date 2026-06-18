@@ -1,0 +1,115 @@
+{
+  "milestone": {
+    "title": "Modular monolith instead of premature microservices",
+    "description": "Prepare the backend for a modular-monolith architecture without premature microservices."
+  },
+  "labels": [
+    {
+      "name": "architecture",
+      "color": "5319e7",
+      "description": "Architecture decisions and module boundaries"
+    },
+    {
+      "name": "backend",
+      "color": "0052cc",
+      "description": "Backend implementation work"
+    },
+    {
+      "name": "refactoring",
+      "color": "fbca04",
+      "description": "Internal code restructuring without intended behavior changes"
+    },
+    {
+      "name": "flask",
+      "color": "0e8a16",
+      "description": "Flask-specific backend work"
+    },
+    {
+      "name": "auth",
+      "color": "d93f0b",
+      "description": "Authentication and authorization"
+    },
+    {
+      "name": "database",
+      "color": "1d76db",
+      "description": "Database access, persistence, and data modeling"
+    },
+    {
+      "name": "websocket",
+      "color": "006b75",
+      "description": "Realtime WebSocket behavior"
+    },
+    {
+      "name": "docs",
+      "color": "0075ca",
+      "description": "Documentation"
+    },
+    {
+      "name": "tests",
+      "color": "c2e0c6",
+      "description": "Automated tests"
+    },
+    {
+      "name": "migrations",
+      "color": "bfdadc",
+      "description": "Database migrations"
+    },
+    {
+      "name": "adr",
+      "color": "7057ff",
+      "description": "Architecture decision records"
+    }
+  ],
+  "issues": [
+    {
+      "title": "Split Flask routes from app.py into Blueprint modules",
+      "labels": ["architecture", "backend", "refactoring", "flask"],
+      "body": "## Description\n\nUser, project, document, and WebSocket routes currently live in `backend/app.py`. Split them into dedicated Flask Blueprints.\n\n## Suggested structure\n\n```text\nbackend/\n  app.py\n  routes/\n    user_routes.py\n    project_routes.py\n    document_routes.py\n    realtime_routes.py\n```\n\n## Acceptance criteria\n\n- [ ] `app.py` is responsible only for app creation, config, extension setup, and blueprint registration.\n- [ ] User endpoints are moved to `user_routes.py`.\n- [ ] Project endpoints are moved to `project_routes.py`.\n- [ ] The document endpoint is moved to `document_routes.py`.\n- [ ] The WebSocket endpoint is moved to `realtime_routes.py`.\n- [ ] All existing URLs remain backward compatible."
+    },
+    {
+      "title": "Move JWT and auth helpers out of app.py",
+      "labels": ["backend", "auth", "refactoring"],
+      "body": "## Description\n\nJWT handling, refresh/logout behavior, the token blocklist, and WebSocket token validation are currently mixed with HTTP routes.\n\n## Suggested structure\n\n```text\nbackend/\n  services/\n    auth_service.py\n  repositories/\n    token_blocklist_repository.py\n```\n\n## Acceptance criteria\n\n- [ ] `is_jti_blocked`, `revoke_jti`, and `validate_project_ws_token` are moved out of `app.py`.\n- [ ] Routes call an auth service instead of touching MongoDB directly.\n- [ ] Login, refresh, and logout behavior remains unchanged.\n- [ ] WebSocket authorization still works."
+    },
+    {
+      "title": "Add a repository layer for users",
+      "labels": ["backend", "database", "refactoring"],
+      "body": "## Description\n\nThe `User` class currently mixes business logic with direct MongoDB access. Separate persistence from user behavior.\n\n## Suggested structure\n\n```text\nbackend/\n  repositories/\n    user_repository.py\n  services/\n    user_service.py\n```\n\n## Acceptance criteria\n\n- [ ] All `mongo.editor.users` access is located in `user_repository.py`.\n- [ ] `user_service.py` contains user business logic.\n- [ ] Routes do not access MongoDB directly.\n- [ ] Existing endpoints `/user/login`, `/user/sign-in`, `/user/get_user_data`, and `/user/update_user_data` keep working as before."
+    },
+    {
+      "title": "Add a repository layer for projects",
+      "labels": ["backend", "database", "refactoring"],
+      "body": "## Description\n\nThe `Project` class directly accesses `mongo.editor.projects`. Separate persistence from project behavior.\n\n## Suggested structure\n\n```text\nbackend/\n  repositories/\n    project_repository.py\n  services/\n    project_service.py\n```\n\n## Acceptance criteria\n\n- [ ] All `mongo.editor.projects` access is located in `project_repository.py`.\n- [ ] `project_service.py` handles project creation, reading, and saving scenarios.\n- [ ] HTTP and WebSocket endpoints use the same project service.\n- [ ] Existing behavior for `/project`, `/projects`, `/project/:id`, and `/project/:id/realtime` is preserved."
+    },
+    {
+      "title": "Separate realtime WebSocket logic from project routes",
+      "labels": ["backend", "websocket", "architecture"],
+      "body": "## Description\n\nRealtime project saving is currently coupled to general backend route logic. Model it as a separate module inside the monolith.\n\n## Acceptance criteria\n\n- [ ] The WebSocket route is separate from HTTP project routes.\n- [ ] Handling for `ping`, `save_node`, errors, and `saved` responses is moved into a dedicated handler/service.\n- [ ] Node saving uses `project_service`.\n- [ ] The frontend WebSocket client does not require changes."
+    },
+    {
+      "title": "Document backend module boundaries",
+      "labels": ["docs", "architecture"],
+      "body": "## Description\n\nDocument that the project is evolving as a modular monolith, not as a set of microservices.\n\n## File\n\n```text\ndocs/architecture.md\n```\n\n## Acceptance criteria\n\n- [ ] The current architecture is documented: frontend, backend, MongoDB.\n- [ ] The document explains why microservices are not used yet.\n- [ ] Domain areas are defined: `user`, `project`, `realtime`, `documents`, `migrations`.\n- [ ] Conditions for extracting a separate service are documented."
+    },
+    {
+      "title": "Add smoke tests for core backend endpoints",
+      "labels": ["backend", "tests"],
+      "body": "## Description\n\nAfter splitting `app.py`, protect the main behavior from regressions.\n\n## Acceptance criteria\n\n- [ ] A Flask app startup test is added.\n- [ ] User registration is covered.\n- [ ] Login is covered.\n- [ ] Refresh token flow is covered.\n- [ ] Project creation is covered.\n- [ ] Project list loading is covered.\n- [ ] Loading a project by id is covered.\n- [ ] Tests can be run locally with a single command."
+    },
+    {
+      "title": "Give migrations an explicit interface",
+      "labels": ["backend", "database", "migrations"],
+      "body": "## Description\n\nThe current migration runner executes files with `exec`. Replace that with an explicit migration contract.\n\n## Acceptance criteria\n\n- [ ] Each migration has an `id` and a `migrate(db)` function.\n- [ ] The runner imports migrations in a safer and more predictable way.\n- [ ] Re-running already applied migrations is harmless.\n- [ ] Short documentation for creating a new migration is added."
+    },
+    {
+      "title": "ADR: Do not extract microservices yet",
+      "labels": ["docs", "architecture", "adr"],
+      "body": "## File\n\n```text\ndocs/adr/0001-modular-monolith.md\n```\n\n## Acceptance criteria\n\n- [ ] Project context is described.\n- [ ] The decision to use a modular monolith is recorded.\n- [ ] Reasons for not using microservices at this stage are documented.\n- [ ] Future extraction candidates are listed:\n  - realtime/editor sync;\n  - export/render service;\n  - file/document storage;\n  - auth, if a separate team or external clients appear."
+    },
+    {
+      "title": "Prepare a checklist for future service extraction",
+      "labels": ["architecture", "docs"],
+      "body": "## Description\n\nAdd a practical checklist so services are not extracted based on vague architectural preference.\n\n## Acceptance criteria\n\n- [ ] The checklist includes:\n  - independent scaling;\n  - independent deployment;\n  - clear ownership boundary;\n  - high load;\n  - different SLA;\n  - heavy background work;\n  - low coupling to the main database.\n- [ ] Each potential future service has notes on which criteria should be met first."
+    }
+  ]
+}

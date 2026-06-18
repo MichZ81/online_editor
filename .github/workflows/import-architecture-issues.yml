@@ -1,0 +1,165 @@
+name: Import architecture issues
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_existing:
+        description: "Skip issues with an exact matching title"
+        required: true
+        default: "true"
+        type: choice
+        options:
+          - "true"
+          - "false"
+      dry_run:
+        description: "Print actions without creating GitHub issues"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Create milestone, labels, and issues
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const path = ".github/issues/architecture-issues.json";
+            const data = JSON.parse(fs.readFileSync(path, "utf8"));
+
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const skipExisting = core.getInput("skip_existing") === "true";
+            const dryRun = core.getInput("dry_run") === "true";
+
+            async function ensureLabel(label) {
+              try {
+                await github.rest.issues.getLabel({
+                  owner,
+                  repo,
+                  name: label.name
+                });
+                core.info(`Label exists: ${label.name}`);
+              } catch (error) {
+                if (error.status !== 404) {
+                  throw error;
+                }
+
+                if (dryRun) {
+                  core.info(`[dry-run] Would create label: ${label.name}`);
+                  return;
+                }
+
+                await github.rest.issues.createLabel({
+                  owner,
+                  repo,
+                  name: label.name,
+                  color: label.color,
+                  description: label.description
+                });
+                core.info(`Created label: ${label.name}`);
+              }
+            }
+
+            async function ensureMilestone(milestone) {
+              const milestones = await github.paginate(github.rest.issues.listMilestones, {
+                owner,
+                repo,
+                state: "all",
+                per_page: 100
+              });
+
+              const existing = milestones.find((item) => item.title === milestone.title);
+              if (existing) {
+                core.info(`Milestone exists: ${milestone.title}`);
+                return existing.number;
+              }
+
+              if (dryRun) {
+                core.info(`[dry-run] Would create milestone: ${milestone.title}`);
+                return null;
+              }
+
+              const created = await github.rest.issues.createMilestone({
+                owner,
+                repo,
+                title: milestone.title,
+                description: milestone.description
+              });
+              core.info(`Created milestone: ${milestone.title}`);
+              return created.data.number;
+            }
+
+            async function loadExistingIssueTitles() {
+              if (!skipExisting) {
+                return new Set();
+              }
+
+              const issues = await github.paginate(github.rest.issues.listForRepo, {
+                owner,
+                repo,
+                state: "all",
+                per_page: 100
+              });
+
+              return new Set(
+                issues
+                  .filter((issue) => !issue.pull_request)
+                  .map((issue) => issue.title)
+              );
+            }
+
+            for (const label of data.labels) {
+              await ensureLabel(label);
+            }
+
+            const milestoneNumber = await ensureMilestone(data.milestone);
+            const existingTitles = await loadExistingIssueTitles();
+
+            let createdCount = 0;
+            let skippedCount = 0;
+
+            for (const issue of data.issues) {
+              if (existingTitles.has(issue.title)) {
+                skippedCount += 1;
+                core.info(`Skipped existing issue: ${issue.title}`);
+                continue;
+              }
+
+              if (dryRun) {
+                createdCount += 1;
+                core.info(`[dry-run] Would create issue: ${issue.title}`);
+                continue;
+              }
+
+              await github.rest.issues.create({
+                owner,
+                repo,
+                title: issue.title,
+                body: issue.body,
+                labels: issue.labels,
+                milestone: milestoneNumber || undefined
+              });
+              createdCount += 1;
+              core.info(`Created issue: ${issue.title}`);
+            }
+
+            core.summary
+              .addHeading("Architecture issue import")
+              .addRaw(`Created: ${createdCount}<br>`)
+              .addRaw(`Skipped: ${skippedCount}<br>`)
+              .addRaw(`Dry run: ${dryRun}<br>`)
+              .write();
