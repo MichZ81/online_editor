@@ -64,7 +64,32 @@
     {
       "title": "Split Flask routes from app.py into Blueprint modules",
       "labels": ["architecture", "backend", "refactoring", "flask"],
-      "body": "## Description\n\nUser, project, document, and WebSocket routes currently live in `backend/app.py`. Split them into dedicated Flask Blueprints.\n\n## Suggested structure\n\n```text\nbackend/\n  app.py\n  routes/\n    user_routes.py\n    project_routes.py\n    document_routes.py\n    realtime_routes.py\n```\n\n## Acceptance criteria\n\n- [ ] `app.py` is responsible only for app creation, config, extension setup, and blueprint registration.\n- [ ] User endpoints are moved to `user_routes.py`.\n- [ ] Project endpoints are moved to `project_routes.py`.\n- [ ] The document endpoint is moved to `document_routes.py`.\n- [ ] The WebSocket endpoint is moved to `realtime_routes.py`.\n- [ ] All existing URLs remain backward compatible."
+      "body": "## Description\n\nParent task for moving Flask routes out of `backend/app.py` into dedicated Blueprint modules. This issue should move through the board as an epic/parent item. Implementation should happen through smaller child issues.\n\n## Suggested structure\n\n```text\nbackend/\n  app.py\n  routes/\n    user_routes.py\n    project_routes.py\n    document_routes.py\n    realtime_routes.py\n```\n\n## Child issues\n\n- [ ] Move document download route to Blueprint\n- [ ] Move user routes to Blueprint\n- [ ] Move project HTTP routes to Blueprint\n- [ ] Move realtime WebSocket route to Blueprint\n- [ ] Reduce app.py to Flask application bootstrap\n\n## Done when\n\n- [ ] Child issues above are completed.\n- [ ] `app.py` is responsible only for app creation, config, extension setup, and blueprint registration.\n- [ ] All existing URLs remain backward compatible."
+    },
+    {
+      "title": "Move document download route to Blueprint",
+      "labels": ["backend", "refactoring", "flask"],
+      "body": "## Parent\n\nSplit Flask routes from app.py into Blueprint modules\n\n## Description\n\nMove the personal data consent document download endpoint from `backend/app.py` into a dedicated document routes Blueprint.\n\n## Acceptance criteria\n\n- [ ] `/documents/personal-data-consent` is registered through a Blueprint.\n- [ ] The endpoint URL stays backward compatible.\n- [ ] The PDF path is resolved from the Flask app root, not from the process working directory.\n- [ ] Personal data consent constants remain available to user registration logic.\n- [ ] The endpoint returns the existing PDF with the expected download filename."
+    },
+    {
+      "title": "Move user routes to Blueprint",
+      "labels": ["backend", "refactoring", "flask", "auth"],
+      "body": "## Parent\n\nSplit Flask routes from app.py into Blueprint modules\n\n## Description\n\nMove user-related HTTP routes from `backend/app.py` into `backend/routes/user_routes.py`.\n\n## Acceptance criteria\n\n- [ ] `/user/login` is registered through the user Blueprint.\n- [ ] `/user/refresh` is registered through the user Blueprint.\n- [ ] `/user/sign-in` is registered through the user Blueprint.\n- [ ] `/user/get_user_data` is registered through the user Blueprint.\n- [ ] `/user/update_user_data` is registered through the user Blueprint.\n- [ ] `/user/logout` is registered through the user Blueprint.\n- [ ] Existing URLs and response shapes remain backward compatible."
+    },
+    {
+      "title": "Move project HTTP routes to Blueprint",
+      "labels": ["backend", "refactoring", "flask"],
+      "body": "## Parent\n\nSplit Flask routes from app.py into Blueprint modules\n\n## Description\n\nMove project-related HTTP routes from `backend/app.py` into `backend/routes/project_routes.py`.\n\n## Acceptance criteria\n\n- [ ] `GET /project/<project_id>` is registered through the project Blueprint.\n- [ ] `PUT /project` is registered through the project Blueprint.\n- [ ] `GET /project/<project_id>/realtime` is registered through the project Blueprint.\n- [ ] `GET /projects` is registered through the project Blueprint.\n- [ ] Existing URLs and response shapes remain backward compatible.\n- [ ] Project access checks keep working."
+    },
+    {
+      "title": "Move realtime WebSocket route to Blueprint",
+      "labels": ["backend", "refactoring", "flask", "websocket"],
+      "body": "## Parent\n\nSplit Flask routes from app.py into Blueprint modules\n\n## Description\n\nMove the project WebSocket route out of `backend/app.py` into a dedicated realtime routes module.\n\n## Acceptance criteria\n\n- [ ] `/ws/project/<project_id>` is registered outside `app.py`.\n- [ ] WebSocket token validation behavior remains unchanged.\n- [ ] `ping` and `save_node` message handling remains backward compatible.\n- [ ] Existing frontend WebSocket client does not need changes.\n- [ ] Realtime save behavior continues to work."
+    },
+    {
+      "title": "Reduce app.py to Flask application bootstrap",
+      "labels": ["architecture", "backend", "refactoring", "flask"],
+      "body": "## Parent\n\nSplit Flask routes from app.py into Blueprint modules\n\n## Description\n\nAfter route-specific child issues are complete, simplify `backend/app.py` so it acts as application bootstrap rather than a route container.\n\n## Acceptance criteria\n\n- [ ] `app.py` creates and configures the Flask app.\n- [ ] `app.py` registers extensions such as CORS, Sock, Swagger, and JWT.\n- [ ] `app.py` registers route modules/blueprints.\n- [ ] Route handler bodies no longer live in `app.py`.\n- [ ] The app still starts with the existing Docker command."
     },
     {
       "title": "Move JWT and auth helpers out of app.py",
