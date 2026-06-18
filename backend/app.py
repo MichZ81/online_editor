@@ -4,7 +4,7 @@ from datetime import datetime
 from datetime import timedelta
 from datetime import timezone
 
-from flask import Flask, request, jsonify, Response, send_from_directory
+from flask import Flask, request, jsonify, Response
 from flask_cors import CORS, cross_origin
 from flask_sock import Sock
 from flasgger import Swagger
@@ -25,12 +25,13 @@ from flask_jwt_extended import get_jwt_identity, get_jwt
 from flask_jwt_extended import jwt_required
 from flask_jwt_extended import JWTManager
 from flask_jwt_extended import decode_token
+from routes.document_routes import document_send
+from modules.personal_data_consent import PERSONAL_DATA_CONSENT_FILENAME, PERSONAL_DATA_CONSENT_VERSION
 
 app = Flask(__name__)
+app.register_blueprint(document_send)
 CORS(app, supports_credentials=True)
 sock = Sock(app)
-PERSONAL_DATA_CONSENT_FILENAME = "personal-data-consent.pdf"
-PERSONAL_DATA_CONSENT_VERSION = "1.0"
 Swagger(
     app,
     template_file=os.path.join(os.path.dirname(__file__), "docs", "openapi.yaml"),
@@ -200,16 +201,6 @@ def base_auth():
     if request.method.lower() == "options":
         response = Response()
         return response
-
-@app.route("/documents/personal-data-consent", methods=["GET"])
-def download_personal_data_consent():
-    return send_from_directory(
-        os.path.join(app.root_path, "storage", "documents"),
-        PERSONAL_DATA_CONSENT_FILENAME,
-        as_attachment=True,
-        download_name=PERSONAL_DATA_CONSENT_FILENAME,
-        mimetype="application/pdf"
-    )
 
 @app.route("/user/login", methods=["POST"])
 def login():
