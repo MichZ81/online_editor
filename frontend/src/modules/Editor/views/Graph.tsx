@@ -106,15 +106,11 @@ export const Graph = () => {
     useEffect(() => {
         if (!isAuthorized) {
             stopProjectRealtime();
-            setWsState('disconnected');
-            setSaveState('saved');
             return;
         }
 
         if (!projectId) {
             stopProjectRealtime();
-            setWsState('disconnected');
-            setSaveState('saved');
             setCurrentProject(null);
             setNode(null);
             setStatus(EStatuses.WAIT);
@@ -176,8 +172,6 @@ export const Graph = () => {
                 }
 
                 stopProjectRealtime();
-                setWsState('disconnected');
-                setSaveState('saved');
                 setNode(null);
                 setCurrentProject({ id: projectId });
                 setStatus(EStatuses.FAIL);
@@ -189,8 +183,6 @@ export const Graph = () => {
         return () => {
             active = false;
             stopProjectRealtime();
-            setWsState('disconnected');
-            setSaveState('saved');
         };
     }, [isAuthorized, navigate, projectId, resetUser, setCurrentProject, setNode, setStatus]);
 

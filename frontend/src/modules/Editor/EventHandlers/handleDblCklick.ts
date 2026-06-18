@@ -1,7 +1,7 @@
 import { EStates } from "../consts";
 import type Editor from "../Components/EditorItem";
 import Konva from "konva";
-import type { Text } from "konva/lib/shapes/Text";
+import type { KonvaEventObject } from "konva/lib/Node";
 import { createTextInput } from "../EditorUtils/textUtils";
 
 /**
@@ -10,17 +10,17 @@ import { createTextInput } from "../EditorUtils/textUtils";
  * @param ev.target - Таргет события
  * @param editor - Редактор.
  */
-function handleWaitMouseDblClick (ev: { target: Text; }, editor: Editor) {
+function handleWaitMouseDblClick (ev: KonvaEventObject<MouseEvent>, editor: Editor) {
     if(!editor.shape) {
         return;
     }
 
-    if (ev.target instanceof Konva.Stage) {
+    if (!(ev.target instanceof Konva.Text)) {
         return;
     }
     editor.state = EStates.TEXT_EDIT;
 
-    createTextInput(ev.target as Konva.Text, editor)
+    createTextInput(ev.target, editor)
 }
 
 /** Хэш вызова частных обработчиков в зависимости от состояния редактора */
@@ -37,7 +37,7 @@ const mouseDblClickHash = {
  * @returns - Обработчик двойного клика
  */
 export function handleDblClick(editor: Editor) {
-    return function(ev: any) {
+    return function(ev: KonvaEventObject<MouseEvent>) {
         mouseDblClickHash[editor.state](ev, editor)
     }
 }
