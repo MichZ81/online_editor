@@ -29,6 +29,8 @@ from flask_jwt_extended import decode_token
 app = Flask(__name__)
 CORS(app, supports_credentials=True)
 sock = Sock(app)
+PERSONAL_DATA_CONSENT_FILENAME = "personal-data-consent.pdf"
+PERSONAL_DATA_CONSENT_VERSION = "1.0"
 Swagger(
     app,
     template_file=os.path.join(os.path.dirname(__file__), "docs", "openapi.yaml"),
@@ -152,6 +154,14 @@ def build_user_public_update(data):
         if field in data
     }
 
+def build_personal_data_consent():
+    return {
+        "accepted": True,
+        "acceptedAt": datetime.now(timezone.utc).isoformat(),
+        "document": PERSONAL_DATA_CONSENT_FILENAME,
+        "version": PERSONAL_DATA_CONSENT_VERSION
+    }
+
 def mongo_jwt_blocklist():
     return mongo.editor.blocklist
 
@@ -191,6 +201,16 @@ def base_auth():
         response = Response()
         return response
 
+@app.route("/documents/personal-data-consent", methods=["GET"])
+def download_personal_data_consent():
+    return send_from_directory(
+        os.path.join(app.root_path, "storage", "documents"),
+        PERSONAL_DATA_CONSENT_FILENAME,
+        as_attachment=True,
+        download_name=PERSONAL_DATA_CONSENT_FILENAME,
+        mimetype="application/pdf"
+    )
+
 @app.route("/user/login", methods=["POST"])
 def login():
     data = request.get_json();
@@ -222,7 +242,16 @@ def refresh():
 
 @app.route("/user/sign-in", methods=["PUT"])
 def sign_in():
-    data = request.get_json();
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(error=400, text="Invalid request body"), 400
+
+    if data.get("personalDataConsentAccepted") is not True:
+        return jsonify(error=400, text="Personal data consent is required"), 400
+
+    data.pop("personalDataConsentAccepted", None)
+    data["personalDataConsent"] = build_personal_data_consent()
+
     user = User(mongo);
     userData = user.read_user_data(data["email"], data["password"])
     if userData == 401:

@@ -1,8 +1,9 @@
-import { Avatar, Button, Card, Flex, Form, Input, Typography, Upload } from 'antd';
+import { Avatar, Button, Card, Checkbox, Flex, Form, Input, Typography, Upload } from 'antd';
 import { DeleteOutlined, UploadOutlined } from '@ant-design/icons';
 import './SignIn.css';
 import { useSignin, type ISignInForm } from '../hooks/useSignin';
 import { createInitialsAvatar } from '../utils/avatar';
+import { getServerBaseUlr } from '../../../common/utils';
 
 const EMAIL_REGEX = /.+@.+\..+/i;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[a-zA-Z\d]{10,}$/;
@@ -24,6 +25,8 @@ export const SignIn = () => {
     } = useSignin(form);
     const watchedValues = Form.useWatch([], form) ?? {};
     const avatar = watchedValues.avatar || createInitialsAvatar(watchedValues);
+    const consentDocumentUrl = `${getServerBaseUlr()}/documents/personal-data-consent`;
+    const isConsentAccepted = Boolean(watchedValues.personalDataConsentAccepted);
 
     return (
         <Card className="auth-card auth-card-signin">
@@ -127,7 +130,32 @@ export const SignIn = () => {
                     <Input placeholder="surname" />
                 </Form.Item>
 
-                <Button htmlType="submit" loading={isSubmitting} type="primary">
+                <Form.Item
+                    className="signin-consent"
+                    name="personalDataConsentAccepted"
+                    rules={[
+                        {
+                            validator: async (_, value: boolean) => {
+                                if (value) {
+                                    return;
+                                }
+
+                                throw new Error('Необходимо подтвердить согласие на обработку персональных данных');
+                            }
+                        }
+                    ]}
+                    valuePropName="checked"
+                >
+                    <Checkbox>
+                        Я ознакомился с{' '}
+                        <a download href={consentDocumentUrl} rel="noreferrer" target="_blank">
+                            согласием на хранение и обработку персональных данных
+                        </a>{' '}
+                        и принимаю его условия
+                    </Checkbox>
+                </Form.Item>
+
+                <Button disabled={!isConsentAccepted} htmlType="submit" loading={isSubmitting} type="primary">
                     Регистрация
                 </Button>
             </Form>

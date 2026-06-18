@@ -19,6 +19,7 @@ export const USER_INITIAL_STATE: IUserAccount = {
     login: '',
     name: '',
     password: '',
+    personalDataConsentAccepted: false,
     refresh_token: '',
     surname: ''
 };
