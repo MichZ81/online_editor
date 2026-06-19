@@ -20,3 +20,8 @@ def connect():
                             MONGO_INITDB_DB_NAME
                         ))
     return db
+
+mongo = connect()
+
+def mongo_jwt_blocklist():
+    return mongo.editor.blocklist
