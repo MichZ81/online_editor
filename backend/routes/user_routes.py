@@ -8,7 +8,7 @@ from datetime import timezone
 from flask_jwt_extended import jwt_required
 from flask_jwt_extended.exceptions import NoAuthorizationError
 from bson.errors import InvalidId
-from modules.database import mongo, mongo_jwt_blocklist
+from modules.database import get_mongo, mongo_jwt_blocklist
 
 def serialize_user_public(user_doc):
     return {
@@ -51,6 +51,7 @@ user_routes = Blueprint("user_routes", __name__)
 @user_routes.route("/user/login", methods=["POST"])
 def login():
     data = request.get_json();
+    mongo = get_mongo()
     user = User(mongo);
     userData = user.read_user_data(data["email"], data["password"])
     if userData == 401:
@@ -89,6 +90,7 @@ def sign_in():
     data.pop("personalDataConsentAccepted", None)
     data["personalDataConsent"] = build_personal_data_consent()
 
+    mongo = get_mongo()
     user = User(mongo);
     userData = user.read_user_data(data["email"], data["password"])
     if userData == 401:
@@ -102,6 +104,7 @@ def sign_in():
 @jwt_required()
 def get_user_data():
     try:
+        mongo = get_mongo()
         user = User(mongo)
         current_user = get_jwt_identity()
         founded_user = user.read_user_data_by_id(current_user)
@@ -127,6 +130,7 @@ def update_user_data():
         if len(update) == 0:
             return jsonify(error=400, text="No supported user fields to update"), 400
 
+        mongo = get_mongo()
         user = User(mongo)
         current_user = get_jwt_identity()
         updated_user = user.update_user_data(current_user, update)

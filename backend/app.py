@@ -9,7 +9,7 @@ from flask_sock import Sock
 from flasgger import Swagger
 from modules.user import User
 from modules.project import Project
-from modules.database import connect
+from modules.database import connect, mongo_jwt_blocklist
 from modules.runner import runner
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -24,9 +24,10 @@ from flask_jwt_extended import JWTManager
 from flask_jwt_extended import decode_token
 from routes.document_routes import document_send
 from routes.user_routes import user_routes
-from modules.database import mongo, mongo_jwt_blocklist
 
 app = Flask(__name__)
+mongo = connect()
+app.config["mongo"] = mongo
 app.register_blueprint(document_send)
 app.register_blueprint(user_routes)
 CORS(app, supports_credentials=True)
