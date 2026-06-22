@@ -17,18 +17,19 @@ import os
 from dotenv import load_dotenv
 from flask_jwt_extended.exceptions import NoAuthorizationError
 from flask_jwt_extended.exceptions import JWTExtendedException
-from flask_jwt_extended import create_access_token
 from flask_jwt_extended import get_jwt_identity
 from flask_jwt_extended import jwt_required
 from flask_jwt_extended import JWTManager
 from flask_jwt_extended import decode_token
 from routes.document_routes import document_send
+from routes.project_routes import project_routes
 from routes.user_routes import user_routes
 
 app = Flask(__name__)
 mongo = connect()
 app.config["mongo"] = mongo
 app.register_blueprint(document_send)
+app.register_blueprint(project_routes)
 app.register_blueprint(user_routes)
 CORS(app, supports_credentials=True)
 sock = Sock(app)
@@ -80,32 +81,6 @@ def jwt_expired_token(jwt_header, jwt_payload):
 @jwt.revoked_token_loader
 def jwt_revoked_token(jwt_header, jwt_payload):
     return jsonify(error=401, code="jwt_revoked_token", text="Token has been revoked"), 401
-
-def build_project_ws_url(project_id):
-    ws_base_url = os.environ.get("WS_BASE_URL")
-    if ws_base_url:
-        return f"{ws_base_url.rstrip('/')}/project/{project_id}"
-
-    ws_scheme = "wss" if request.scheme == "https" else "ws"
-    return f"{ws_scheme}://{request.host}/ws/project/{project_id}"
-
-def build_project_ws_bootstrap(user_id, project_id):
-    ws_token_ttl_seconds = 600
-    ws_token = create_access_token(
-        identity=user_id,
-        expires_delta=timedelta(seconds=ws_token_ttl_seconds),
-        additional_claims={
-            "scope": "project:ws",
-            "projectId": project_id
-        }
-    )
-
-    return {
-        "transport": "websocket",
-        "url": build_project_ws_url(project_id),
-        "token": ws_token,
-        "expiresInSec": ws_token_ttl_seconds
-    }
 
 def get_ws_token_from_request():
     query_token = request.args.get("token")
@@ -185,65 +160,6 @@ def node():
 
     except Exception:
         return jsonify(node = None), 500
-
-@app.route("/project/<project_id>", methods=["GET"])
-@jwt_required()
-def get_project(project_id):
-    try:
-        current_user = get_jwt_identity()
-        project = Project(mongo)
-        founded_project = project.read_project_by_id(project_id, current_user)
-        if founded_project is None:
-            return jsonify(error=404, text="Project not found"), 404
-
-        realtime = build_project_ws_bootstrap(current_user, project_id)
-        return jsonify(project=founded_project, realtime=realtime), 200
-    except InvalidId:
-        return jsonify(error=400, text="Invalid project id"), 400
-    except Exception:
-        return jsonify(error="Unhandled error"), 500
-
-@app.route("/project", methods=["PUT"])
-@jwt_required()
-def create_project():
-    try:
-        data = request.get_json(silent=True) or {}
-        if not isinstance(data, dict):
-            return jsonify(error=400, text="Invalid request body"), 400
-
-        current_user = get_jwt_identity()
-        project = Project(mongo)
-        created_project = project.create_project(current_user)
-        if isinstance(created_project, dict):
-            created_project_id = created_project.get("id")
-        else:
-            created_project_id = str(created_project) if created_project is not None else None
-
-        if not created_project_id:
-            return jsonify(error="Unhandled error"), 500
-
-        return jsonify(id=created_project_id), 201
-    except InvalidId:
-        return jsonify(error=400, text="Invalid user id"), 400
-    except Exception:
-        return jsonify(error="Unhandled error"), 500
-
-@app.route("/project/<project_id>/realtime", methods=["GET"])
-@jwt_required()
-def get_project_realtime(project_id):
-    try:
-        current_user = get_jwt_identity()
-        project = Project(mongo)
-        founded_project = project.read_project_by_id(project_id, current_user)
-        if founded_project is None:
-            return jsonify(error=404, text="Project not found"), 404
-
-        realtime = build_project_ws_bootstrap(current_user, project_id)
-        return jsonify(realtime=realtime), 200
-    except InvalidId:
-        return jsonify(error=400, text="Invalid project id"), 400
-    except Exception:
-        return jsonify(error="Unhandled error"), 500
 
 @sock.route("/ws/project/<project_id>")
 def project_ws(ws, project_id):
@@ -333,16 +249,5 @@ def project_ws(ws, project_id):
             )
         )
 
-@app.route("/projects", methods=["GET"])
-@jwt_required()
-def get_projects():
-    try:
-        current_user = get_jwt_identity()
-        project = Project(mongo)
-        projects = project.read_projects_by_user_id(current_user)
-        return jsonify(projects=projects), 200
-    except Exception:
-        return jsonify(error="Unhandled error"), 500
-    
 if __name__ == "__main__":
     app.run(port=8080, debug=True)
