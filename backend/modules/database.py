@@ -1,6 +1,7 @@
 import os
 from urllib.parse import quote_plus
 from dotenv import load_dotenv
+from flask import current_app
 from pymongo import MongoClient
 
 # Функция подключения к базе данных mongodb.
@@ -20,3 +21,9 @@ def connect():
                             MONGO_INITDB_DB_NAME
                         ))
     return db
+
+def get_mongo():
+    return current_app.config["mongo"]
+
+def mongo_jwt_blocklist():
+    return get_mongo().editor.blocklist
