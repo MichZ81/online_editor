@@ -27,3 +27,11 @@ def get_mongo():
 
 def mongo_jwt_blocklist():
     return get_mongo().editor.blocklist
+
+def is_jti_blocked(jti):
+    blocklist_doc = mongo_jwt_blocklist().find_one()
+    if blocklist_doc is None:
+        return False
+
+    blocked = blocklist_doc.get("blocked", [])
+    return jti in blocked
